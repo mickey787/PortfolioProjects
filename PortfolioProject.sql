@@ -101,20 +101,41 @@ SELECT *, RollingPeopleVaccinated * 100.0 / population AS PercentVaccinated
 FROM PopvsVac;
 
 -- Use  TEMP TABLE
+DROP TABLE IF EXISTS PercentPopulationVaccinated;
+CREATE TEMP TABLE PercentPopulationVaccinated (
+    continent VARCHAR,
+    location VARCHAR,
+    date TIMESTAMP,
+    population NUMERIC,
+    new_vaccinations NUMERIC,
+    RollingPeopleVaccinated NUMERIC
+);
+INSERT INTO PercentPopulationVaccinated
+SELECT continent, location, date, population,
+       TRY_CAST(new_vaccinations AS DOUBLE),
+       SUM(TRY_CAST(new_vaccinations AS DOUBLE)) OVER (PARTITION BY location ORDER BY date)
+FROM Universal
+WHERE continent IS NOT NULL AND new_vaccinations IS NOT NULL;
 
--- USE TEMP VIEW
+SELECT *, RollingPeopleVaccinated * 100.0 / population AS PercentVaccinated
+FROM PercentPopulationVaccinated;
 
 
+-- Creating view to store data for later visualization
+Create or Replace view PercentPopulationVaccinated as
+SELECT 
+    continent,
+    location, 
+    date, 
+    population,
+    TRY_CAST(new_vaccinations AS DOUBLE),
+    SUM(TRY_CAST(new_vaccinations AS DOUBLE)) 
+    OVER (PARTITION BY location ORDER BY date)
+    AS RollingPeopleVaccinated 
+FROM Universal
+WHERE continent IS NOT NULL 
+AND new_vaccinations IS NOT NULL;
 
+Select *
+From PercentPopulationVaccinated;
 
-
-
-
-
-
-
-SHOW TABLES FROM covid_analysis;
-
-SHOW TABLES;
-
-DESCRIBE covid_deaths;
