@@ -1,0 +1,4 @@
+.vscode/
+database/*.duckdb
+Data/covid_deaths.csv
+Data/covid_Vaccinations.csv
